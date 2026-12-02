@@ -1,59 +1,129 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backoffice Telfind
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backoffice (dashboard admin) untuk **Telfind – School Lost and Found**, aplikasi yang membantu warga sekolah melaporkan, mencari, dan mengelola informasi barang hilang maupun barang temuan.
 
-## About Laravel
+Proyek ini adalah bagian MK3 (Pemrograman Web) dari proyek kolaborasi Telfind lintas mata pelajaran. Rancangan basis data mengacu pada ERD hasil normalisasi 3NF dari MK1.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Link repository:** https://github.com/AvilaSavero/Backoffice-telfind.git
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Identitas Kelompok
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Kelompok 6, Kelas XI PPLG 4, SMK Telkom Purwokerto
 
-## Learning Laravel
+| No | Nama | Absen | Akun GitHub | Peran di MK3 |
+| -- | ---- | ----- | ----------- | ------------ |
+| 1 | Avila Savero Iman | 07 | @AvilaSaveros | Backend |
+| 2 | Hafizh Aditya | 14 | @541251127-blip | ISI PERAN |
+| 3 | Muhammad Ghazy Putra Fetrian | 17 | @TenshiiDevs | Frontend |
+| 4 | Muhammad Hanif Rendraka Utomo | 18 | @Hanse021 | Backend |
+| 5 | Vadel Rasendriya Syakieb | 28 | @ISI | ISI PERAN |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Deskripsi Aplikasi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Backoffice Telfind digunakan admin atau petugas sekolah untuk mengelola data laporan barang hilang dan barang temuan beserta kategorinya. Data disimpan di PostgreSQL pada Supabase.
 
-## Laravel Sponsors
+### Fitur
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Login dan logout** menggunakan session. Semua halaman backoffice dilindungi middleware `admin`.
+- **Dashboard** berisi ringkasan jumlah laporan, kategori, klaim, dan pengguna, serta laporan terbaru.
+- **CRUD Kategori** (tabel pertama): tampil, tambah, ubah, hapus, dengan pencarian.
+- **CRUD Laporan Barang** (tabel kedua): tampil, tambah, ubah, hapus. Daftar menampilkan **nama kategori** dan **nama pelapor** dari tabel relasinya, dan form memilih kategori dari **dropdown**.
+- Validasi input di sisi server dan konfirmasi sebelum menghapus data.
 
-### Premium Partners
+## Tabel Fokus dan Relasi (sesuai ERD MK1)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Tabel | Kolom |
+| ----- | ----- |
+| `kategori` | `id_kategori` (PK), `nama_kategori`, `deskripsi` |
+| `laporan_barang` | `id_laporan` (PK), `id_user` (FK ke `users`), `id_kategori` (FK ke `kategori`), `jenis_laporan`, `nama_barang`, `deskripsi`, `lokasi`, `tanggal_kejadian`, `status`, `tanggal_lapor` |
+| `users` | `id_user` (PK), `auth_user_id`, `username`, `nama`, `email`, `role`, `status_aktif` (dipakai untuk login) |
 
-## Contributing
+Relasi: satu kategori memiliki banyak laporan, dan satu pengguna dapat membuat banyak laporan.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Penjelasan Perbedaan dari ERD
 
-## Code of Conduct
+- **Password.** Pada ERD, tabel `users` memiliki kolom `password`. Pada implementasi ini autentikasi memakai **Supabase Auth**, sehingga password disimpan dan di-hash (bcrypt) oleh Supabase pada skema `auth.users`, bukan di tabel `public.users`. Karena itu tabel `public.users` memiliki kolom tambahan `auth_user_id` yang menghubungkan akun login dengan profil pengguna. Trigger `on_auth_user_created` membuat baris `public.users` secara otomatis saat akun baru dibuat.
+- **Kolom teknis.** `tanggal_lapor` pada `laporan_barang` terisi otomatis oleh database (`now()`), dan kolom `status` bernilai awal `menunggu`. Tidak ada kolom `created_at` atau `updated_at` yang ditambahkan.
+- **Migration tidak digunakan.** Seluruh tabel sudah dibuat di Supabase pada MK1, sehingga `php artisan migrate` tidak dijalankan.
+- **Hak akses.** Hanya akun dengan `role = admin` yang dapat masuk ke backoffice.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Akun Admin Demo
 
-## Security Vulnerabilities
+- Email: `ezicxcasper@gmail.com`
+- Password: `tes123`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Data Contoh
 
-## License
+File `database/seed-data.sql` berisi data contoh realistis, sehingga tabel `kategori` dan `laporan_barang` masing-masing memiliki minimal 10 baris. Cara memakai: buka Supabase, pilih **SQL Editor**, tempel isi file, lalu **Run**. File aman dijalankan ulang karena tidak menggandakan data yang sudah ada.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Teknologi
+
+- PHP dan Laravel (Blade)
+- Supabase (PostgreSQL dan Supabase Auth)
+- Desain antarmuka dirancang di Figma
+
+## Cara Instalasi dan Menjalankan
+
+Prasyarat: PHP dengan ekstensi `pdo_pgsql` dan `pgsql` aktif, serta Composer.
+
+1. Clone repository:
+
+   ```bash
+   git clone https://github.com/ISI_USERNAME_GITHUB/ISI_NAMA_REPO.git
+   cd ISI_NAMA_REPO
+   ```
+
+2. Pasang dependensi:
+
+   ```bash
+   composer install
+   ```
+
+3. Salin file environment dan buat app key:
+
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+
+4. Isi koneksi Supabase (Session pooler) di file `.env`:
+
+   ```env
+   DB_CONNECTION=pgsql
+   DB_HOST=isi_host_pooler_supabase
+   DB_PORT=5432
+   DB_DATABASE=postgres
+   DB_USERNAME=isi_user_supabase
+   DB_PASSWORD=isi_password_database
+
+   SESSION_DRIVER=file
+   CACHE_STORE=file
+   QUEUE_CONNECTION=sync
+
+   SUPABASE_URL=isi_project_url_supabase
+   SUPABASE_KEY=isi_publishable_key_supabase
+   ```
+
+5. Jalankan aplikasi:
+
+   ```bash
+   php artisan serve
+   ```
+
+   Buka `http://127.0.0.1:8000` lalu login dengan akun admin demo.
+
+**Catatan:** jangan menjalankan `php artisan migrate`.
+
+## Struktur Singkat
+
+- `app/Models` : model Eloquent (`Kategori`, `Laporan`, `Pengguna`)
+- `app/Http/Controllers` : `AuthController`, `DashboardController`, `KategoriController`, `LaporanController`
+- `app/Http/Middleware/AdminAuth.php` : middleware pelindung halaman admin
+- `resources/views` : tampilan Blade
+- `routes/web.php` : daftar route
+- `database/seed-data.sql` : data contoh
+- `uji-koneksi/` : uji koneksi awal ke Supabase menggunakan HTML dan JavaScript
+
+## Catatan
+
+File `.env`, folder `vendor`, dan `node_modules` tidak disertakan di repository sesuai ketentuan tugas.
