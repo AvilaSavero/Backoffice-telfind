@@ -526,20 +526,22 @@
         }
 
         /* RESPONSIVE */
-        .side select, .toolbar select { width: 100%; padding: 10px 12px; border: 0; border-radius: 4px; background: #fff; font: inherit; font-size: 13px; }
-    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
-    .toolbar .search { margin-bottom: 0; flex: 1; }
+        input[type="date"], select { width: 100%; padding: 12px 13px; border: 1px solid #ddd; border-radius: 5px; background: #fafafa; font-family: inherit; font-size: 12px; outline: none; }
+    input[type="date"]:focus, select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(237,28,36,.08); }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; }
+    .toolbar input[type="text"] { flex: 1; }
     .toolbar select { width: 160px; }
-    .btn-add { background: var(--red); color: #fff; padding: 11px 18px; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
-    .side .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .badge { display: inline-block; font-size: 11px; padding: 2px 10px; border-radius: 10px; background: #e0e0e0; text-transform: capitalize; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .muted { color: var(--muted); }
+    .chip { display: inline-block; font-size: 10px; border: 1px solid var(--red); color: var(--red-dark); border-radius: 20px; padding: 3px 10px; text-transform: capitalize; }
+    .badge { display: inline-block; font-size: 10px; padding: 4px 10px; border-radius: 20px; background: #eeeeee; color: #666; text-transform: capitalize; }
     .badge-menunggu { background: #fff3cd; color: #856404; }
     .badge-diverifikasi { background: #d1ecf1; color: #0c5460; }
     .badge-diklaim { background: #e2d9f3; color: #4b2e83; }
     .badge-selesai { background: #d4edda; color: #155724; }
 
         @media(max-width: 1100px) {
-            .stats {
+            .stats {x
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
@@ -723,7 +725,7 @@
 
         <div class="sidebar-label group-gap">KELOLA</div>
 
-        <a href="#" class="nav-link disabled" title="Belum tersedia">
+        <a href="{{ route('laporan.index') }}" class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <rect x="4" y="4" width="16" height="16" rx="2"/>
                 <path d="M8 9h8M8 13h8M8 17h5"/>
@@ -746,9 +748,6 @@
             </svg>
             Statistik
         </a>
-
-        <div class="menu-title">KELOLA</div>
-        <a href="{{ route('laporan.index') }}" class="menu {{ request()->routeIs('laporan.*') ? 'active' : '' }}">Kelola Laporan</a>
 
         <div class="sidebar-label group-gap">DATA MASTER</div>
 
