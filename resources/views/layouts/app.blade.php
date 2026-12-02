@@ -541,7 +541,7 @@
     .badge-selesai { background: #d4edda; color: #155724; }
 
         @media(max-width: 1100px) {
-            .stats {x
+            .stats {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
