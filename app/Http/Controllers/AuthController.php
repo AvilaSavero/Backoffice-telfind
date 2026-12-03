@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -25,15 +26,18 @@ class AuthController extends Controller
         ]);
 
         try {
-            $response = Http::withHeaders(['apikey' => env('SUPABASE_KEY')])
+            $response = Http::timeout(config('services.supabase.timeout'))
+                ->withHeaders(['apikey' => config('services.supabase.key')])
                 ->acceptJson()
-                ->post(rtrim(env('SUPABASE_URL'), '/') . '/auth/v1/token?grant_type=password', [
+                ->post(rtrim((string) config('services.supabase.url'), '/') . '/auth/v1/token?grant_type=password', [
                     'email'    => $data['email'],
                     'password' => $data['password'],
                 ]);
-        } catch (\Throwable $e) {
+        } catch (ConnectionException $e) {
+            report($e);
+
             return back()->withInput($request->only('email'))
-                ->with('error', 'Tidak dapat terhubung ke Supabase Auth: ' . $e->getMessage());
+                ->with('error', 'Layanan login sedang tidak dapat dihubungi. Silakan coba beberapa saat lagi.');
         }
 
         if ($response->failed()) {
